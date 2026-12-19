@@ -9,3 +9,8 @@ obj/
 # Local secrets
 .env
 *.env
+
+# Parser output and Python environments
+invoice_data_sorted.csv
+__pycache__/
+.venv/

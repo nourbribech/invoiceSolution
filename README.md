@@ -32,6 +32,7 @@ A small invoice-management system that reads invoices from PDF files, stores the
 | `api/` | ASP.NET Core 8 Web API with EF Core 9 and SQL Server, Swagger UI, and migrations |
 | `invoicereminder.Models/` | Shared model classes: `Invoice` and `invoiceStatus` |
 | `invoicesol/` | WPF desktop app (.NET 8) for importing PDFs and managing invoices |
+| `parser/` | Python PDF parser (`parsor.py`): reads invoice fields from fixed positions on each page with pdfplumber, writes them to a CSV, and posts them to the API |
 | `interface/` | Early WinForms prototype (not used) |
 | `My workflow.json` | n8n workflow export: schedule → HTTP request → loop → Gemini → email |
 
@@ -39,7 +40,7 @@ A small invoice-management system that reads invoices from PDF files, stores the
 
 - Windows with the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
 - SQL Server LocalDB (installed with Visual Studio)
-- Python 3.12 with `pdfplumber` and `requests` installed, for the PDF parser
+- Python 3.12, for the PDF parser
 - Docker Desktop, for n8n
 - ngrok
 - A Google Gemini API key and an SMTP account, configured in n8n
@@ -65,7 +66,15 @@ Open `invoicesol/invoicesol.sln` in Visual Studio and start it, or run:
 dotnet run --project invoicesol
 ```
 
-> **Note:** the PDF parser (`parsor.py`) is not in this repository yet. The app expects it, and the Python interpreter, at the hard-coded paths in `invoicesol/MainWindow.xaml.cs`. Update those paths for your machine.
+Install the parser's dependencies:
+
+```powershell
+pip install -r parser/requirements.txt
+```
+
+> **Note:** the app finds the Python interpreter and `parsor.py` through hard-coded paths in `invoicesol/MainWindow.xaml.cs` (`pythonExe`, `scriptPath` and `csvOutput`). Point them at your Python install and at this repo's `parser/` folder.
+>
+> The parser reads each field from a fixed position on the page, so it only works with PDFs in the same layout as the original invoices. You can also run it on its own: `python parser/parsor.py path\to\invoices.pdf`
 
 ### 3. Start n8n and expose the API
 
