@@ -1,0 +1,11 @@
+# Visual Studio / .NET build output
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.slnLaunch.user
+
+# Local secrets
+.env
+*.env

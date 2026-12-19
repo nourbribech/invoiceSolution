@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36301.6
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "invoicesol", "invoicesol.csproj", "{3D5DE8A6-609E-4CC6-9973-064D7AF5B648}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "invoiceReminder.API", "..\api\invoiceReminder.API.csproj", "{7B8A0C28-DE24-4946-8E94-36A14FB7AE95}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "invoiceReminder.Models", "..\invoicereminder.Models\invoiceReminder.Models.csproj", "{00500586-9045-4DC0-BE01-0703804B2D28}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3D5DE8A6-609E-4CC6-9973-064D7AF5B648}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3D5DE8A6-609E-4CC6-9973-064D7AF5B648}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3D5DE8A6-609E-4CC6-9973-064D7AF5B648}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3D5DE8A6-609E-4CC6-9973-064D7AF5B648}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7B8A0C28-DE24-4946-8E94-36A14FB7AE95}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7B8A0C28-DE24-4946-8E94-36A14FB7AE95}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7B8A0C28-DE24-4946-8E94-36A14FB7AE95}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7B8A0C28-DE24-4946-8E94-36A14FB7AE95}.Release|Any CPU.Build.0 = Release|Any CPU
+		{00500586-9045-4DC0-BE01-0703804B2D28}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{00500586-9045-4DC0-BE01-0703804B2D28}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{00500586-9045-4DC0-BE01-0703804B2D28}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{00500586-9045-4DC0-BE01-0703804B2D28}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {E1AF6F05-1595-4620-8023-5892D3DBE442}
+	EndGlobalSection
+EndGlobal

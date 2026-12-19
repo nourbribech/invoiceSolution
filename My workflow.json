@@ -1,0 +1,262 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        144
+      ],
+      "id": "0450420d-9791-40ab-8965-9010a0bcdb1d",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://626eb5c467ed.ngrok-free.app/api/invoices/unpaid",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        144
+      ],
+      "id": "abf51e34-26dd-4b7a-a3e1-55c81e33e8c0",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "fromEmail": "cybershotpoe@gmail.com",
+        "toEmail": "nour.bribech12@gmail.com",
+        "subject": "=Invoice Reminder: {{$node[\"HTTP Request\"].json[\"invoiceNumber\"]}}",
+        "html": "={{$node[\"Basic LLM Chain\"].json[\"text\"]}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1472,
+        0
+      ],
+      "id": "2f1d9882-196e-4f7e-aa2f-7bb8ab268169",
+      "name": "Send email",
+      "webhookId": "f2afd4cf-5086-4846-971b-c279edd4910d",
+      "credentials": {
+        "smtp": {
+          "id": "inpu9L53b6mq3ZYc",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=// Simple prompt input\n\"{{ $json.emailPrompt }}\"",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "6066ef78-0924-402d-a55c-f86fb9449f1e",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        224
+      ],
+      "id": "0cf55f0e-bd49-4ac7-8368-9a56a486fd53",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZGx3R6TVUbATNVJc",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Debug node - check what's being sent to LLM\nconsole.log(\"PROMPT BEING SENT TO LLM:\");\nconsole.log($json.prompt);\nconsole.log(\"----------------------------\");\nconsole.log(\"RAW DATA:\");\nconsole.log(JSON.stringify($json, null, 2));\n\nreturn $json;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "309176f9-6591-4b59-a9a4-931394b700d8",
+      "name": "debug"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// This node just ensures we have a proper array\n// $json should be an array of invoices from your HTTP request\nconsole.log(`Received ${$json.length} invoices from API`);\nreturn $json; // Just pass the array through"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        144
+      ],
+      "id": "9ee6f26f-4fef-453a-9356-22265761807d",
+      "name": "prepare array"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        672,
+        144
+      ],
+      "id": "d2ca9e59-b073-4329-be15-967ab73e09a0",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Inside the loop, $json is now a SINGLE invoice object\nconst invoice = $json;\n\n// Calculate values for this specific invoice\nconst statusText = invoice.daysUntilDue >= 0 ? \n    invoice.daysUntilDue + \" days until due\" : \n    Math.abs(invoice.daysUntilDue) + \" days overdue\";\n\nlet toneInstructions;\nif (invoice.daysUntilDue > 15) {\n    toneInstructions = \"Use a friendly, helpful tone. This is an early reminder. Be polite and professional.\";\n} else if (invoice.daysUntilDue >= 1) {\n    toneInstructions = \"Use a firm, professional tone. Payment is due soon. Be direct but courteous.\";\n} else {\n    toneInstructions = \"Use an urgent, firm tone. Payment is past due. Mention consequences of non-payment (late fees, service interruption).\";\n}\n\n// Generate the CLEAN prompt\nconst emailPrompt = `\nGenerate an invoice reminder email in HTML format.\n\nTONE: ${toneInstructions}\n\nINVOICE DETAILS:\n- Invoice: ${invoice.invoiceNumber}\n- Client: ${invoice.clientName} at ${invoice.company}\n- Amount: $${invoice.amount}\n- Due Date: ${invoice.dueDate}\n- Status: ${statusText}\n\nCreate a professional HTML email reminder.\n`;\n\nreturn {\n  emailPrompt: emailPrompt,\n  clientEmail: invoice.clientEmail,\n  invoiceNumber: invoice.invoiceNumber\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        192
+      ],
+      "id": "f16fa65a-b5b0-4d83-a0ee-6326f1a84d91",
+      "name": "Code"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "prepare array",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send email": {
+      "main": [
+        []
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "debug": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "prepare array": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "debug",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "296a1e73-3178-48ae-9c88-3c78b59963a9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3de358c45dc26bb183f953f9492eff88559ef56b092bed01d2cc9fa625354834"
+  },
+  "id": "hK3rm7rK0fc0PeoE",
+  "tags": []
+}
