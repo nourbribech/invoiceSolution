@@ -41,11 +41,13 @@ namespace invoicesol
                             // Use actual Invoice objects instead of anonymous objects
                             InvoicesDataGrid.ItemsSource = invoices;
                             StatusTextBlock.Text = $"Loaded {invoices.Count} unpaid invoices";
+                            UpdateRowCount(invoices.Count);
                         }
                         else
                         {
                             StatusTextBlock.Text = "No unpaid invoices found";
                             InvoicesDataGrid.ItemsSource = null; // Clear previous data
+                            UpdateRowCount(0);
                         }
                     }
                     else
@@ -62,11 +64,13 @@ namespace invoicesol
                                 // Use actual Invoice objects
                                 InvoicesDataGrid.ItemsSource = unpaidInvoices;
                                 StatusTextBlock.Text = $"Loaded {unpaidInvoices.Count} unpaid invoices";
+                                UpdateRowCount(unpaidInvoices.Count);
                             }
                             else
                             {
                                 StatusTextBlock.Text = "No unpaid invoices found";
                                 InvoicesDataGrid.ItemsSource = null;
+                                UpdateRowCount(0);
                             }
                         }
                         else
@@ -81,6 +85,11 @@ namespace invoicesol
                 MessageBox.Show($"Error: {ex.Message}\n\nMake sure your API is running at http://localhost:5123");
                 StatusTextBlock.Text = $"Error: {ex.Message}";
             }
+        }
+
+        private void UpdateRowCount(int count)
+        {
+            RowCountTextBlock.Text = count == 1 ? "1 invoice" : $"{count} invoices";
         }
 
         private void LoadUnpaidButton_Click(object sender, RoutedEventArgs e)
@@ -128,12 +137,16 @@ namespace invoicesol
             if (button != null && button.Tag != null)
             {
                 int invoiceId = (int)button.Tag;
-                // Show email input panel
-                EmailInputPanel.Visibility = Visibility.Visible;
-                StatusTextBlock.Text = $"Adding email for invoice #{invoiceId}...";
+                _currentInvoiceId = invoiceId;
 
-                // Store the current invoice ID being edited (you might want to use a field for this)
-                // _currentInvoiceId = invoiceId;
+                var invoice = (InvoicesDataGrid.ItemsSource as IEnumerable<Invoice>)?.FirstOrDefault(i => i.Id == invoiceId);
+                string label = invoice?.InvoiceNumber ?? $"#{invoiceId}";
+
+                EmailLabel.Text = $"Email for {label}:";
+                EmailTextBox.Text = invoice?.ClientEmail ?? string.Empty;
+                EmailInputPanel.Visibility = Visibility.Visible;
+                EmailTextBox.Focus();
+                StatusTextBlock.Text = $"Editing email for invoice {label}...";
             }
         }
         private async void SaveEmailButton_Click(object sender, RoutedEventArgs e)
@@ -184,16 +197,8 @@ namespace invoicesol
         }
         private void GoBackButton_Click(object sender, RoutedEventArgs e)
         {
-            // Open MainWindow
-            MainWindow mainWindow = new MainWindow();
-            mainWindow.Show();
-
-            // Close ManageInvoicesWindow
-            this.Close();
-        }
-
-        private void CloseButton_Click(object sender, RoutedEventArgs e)
-        {
+            // This window is opened as a dialog over the main window, so closing it returns there.
+            // (Opening a new MainWindow here left two main windows open.)
             this.Close();
         }
     }

@@ -25,11 +25,7 @@ namespace invoicesol
             public MainWindow()
             {
                 InitializeComponent();
-
-                // Attach event handlers
-                UploadPdfButton.Click += UploadPdfButton_Click;
-                ExtractDataButton.Click += ExtractDataButton_Click;
-               
+                // Click handlers are wired in MainWindow.xaml; attaching them here too made each click run twice.
             }
 
             private void UploadPdfButton_Click(object sender, RoutedEventArgs e)

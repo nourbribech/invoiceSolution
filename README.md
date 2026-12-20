@@ -2,6 +2,22 @@
 
 A small invoice-management system that reads invoices from PDF files, stores them in a SQL Server database, and sends AI-written payment reminders for unpaid invoices through an n8n workflow.
 
+## Screenshots
+
+**Main window**: import a PDF, send its invoices to the API, and follow progress in the activity log.
+
+![Main window](docs/screenshots/main-window.png)
+
+**Invoice Manager**: unpaid invoices with their status. Mark an invoice as paid, or add the missing client email so reminders can go out.
+
+![Invoice Manager](docs/screenshots/manage-invoices.png)
+
+**Adding a missing email**: saving it moves the invoice from *Missing info* to *Unpaid*.
+
+![Adding a client email](docs/screenshots/add-email.png)
+
+<sub>The screenshots use made-up sample data.</sub>
+
 ## How it works
 
 ```
@@ -22,7 +38,7 @@ A small invoice-management system that reads invoices from PDF files, stores the
 
 1. **Import**: pick a PDF in the desktop app. It runs a Python script that extracts each invoice's fields (number, client, company, VAT, address, email, dates, total) and posts them to the API.
 2. **Store**: the API saves invoices with a status: `Unpaid`, `Paid` or `MissingInfo` (no client email, so it needs manual review).
-3. **Manage**: the desktop app's *Manage Invoices* screen lists unpaid invoices, lets you mark them as paid, and lets you add a missing client email (which moves the invoice from `MissingInfo` to `Unpaid`).
+3. **Manage**: the desktop app's *Invoice Manager* screen lists unpaid invoices, lets you mark them as paid, and lets you add a missing client email (which moves the invoice from `MissingInfo` to `Unpaid`).
 4. **Remind**: an n8n workflow running in Docker regularly fetches unpaid invoices, asks Google Gemini to write a reminder email for each one, and sends it over SMTP. ngrok exposes the local API so the n8n container can reach it.
 
 ## Repository layout
